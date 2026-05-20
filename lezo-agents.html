@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lezo-Agents</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --surface-1: #ffffff;
+            --surface-2: #f8f9fb;
+            --surface-3: #f1f5f9;
+            --border: #e2e8f0;
+            --border-mid: #cbd5e1;
+            --text-1: #0f172a;
+            --text-2: #475569;
+            --text-3: #64748b;
+            --silver: #94a3b8;
+            --silver-dim: #cbd5e1;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --accent: #2563eb;
+            --accent-light: #dbeafe;
+            --accent-gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+            --purple: #7c3aed;
+            --pink: #ec4899;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font: 'Inter', -apple-system, sans-serif;
+            --mono: 'DM Mono', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            font-family: var(--font);
+            color: var(--text-1);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* ── APP CONTAINER ── */
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--surface-1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            .app-container {
+                border-radius: 16px;
+                border: 1px solid var(--border-mid);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+                min-height: calc(100vh - 40px);
+            }
+        }
+
+        /* ── SCREEN VIEWS ── */
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ── HOME SCREEN ── */
+        .home-header {
+            padding: 32px 24px 16px;
+            flex-shrink: 0;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .brand-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+        }
+
+        .brand-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-2);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .home-hero {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-1);
+            line-height: 1.25;
+            letter-spacing: -0.5px;
+        }
+
+        .home-sub {
+            font-size: 14px;
+            color: var(--text-2);
+            margin-top: 6px;
+            font-weight: 300;
+        }
+
+        /* agent tile */
+        .agent-tile {
+            margin: 0 24px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .agent-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .agent-avatar-initials {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            border: 2px solid var(--surface-2);
+            box-shadow: 0 0 6px rgba(61, 158, 95, 0.5);
+        }
+
+        .agent-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-1);
+        }
+
+        .agent-desc {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .available-pill {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 20px;
+            background: rgba(61, 158, 95, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(61, 158, 95, 0.2);
+            white-space: nowrap;
+        }
+
+        /* quick options */
+        .options-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 20px 24px 10px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .option-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .option-card:hover {
+            background: var(--surface-3);
+            border-color: var(--border-mid);
+        }
+
+        .option-card:active {
+            transform: scale(0.98);
+        }
+
+        .option-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-call {
+            background: var(--accent-light);
+        }
+
+        .icon-chat {
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .option-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        .option-desc {
+            font-size: 11px;
+            color: var(--text-3);
+            line-height: 1.4;
+        }
+
+        /* recent */
+        .recent-section {
+            padding: 0 24px;
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .recent-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recent-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .recent-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-1);
+        }
+
+        .recent-meta {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-top: 1px;
+        }
+
+        .recent-time {
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        /* home action bar */
+        .home-action-bar {
+            padding: 16px 24px 32px;
+            flex-shrink: 0;
+            border-top: 1px solid var(--border);
+            background: var(--surface-1);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: -0.2px;
+            transition: opacity 0.15s, transform 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-btn:hover {
+            opacity: 0.92;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.99);
+            opacity: 0.85;
+        }
+
+        .primary-btn svg {
+            flex-shrink: 0;
+        }
+
+        /* ── CALL SCREEN ── */
+        .call-layout {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            padding: 24px;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .call-transcript-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .call-ui-panel {
+            width: 310px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            gap: 16px;
+        }
+
+        .call-back-btn {
+            align-self: flex-start;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-2);
+            padding: 7px 12px;
+            font-family: var(--font);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s;
+        }
+
+        .call-back-btn:hover {
+            background: var(--surface-3);
+        }
+
+        .call-agent-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .call-big-avatar {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .call-big-avatar-text {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .ring-1,
+        .ring-2 {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            pointer-events: none;
+        }
+
+        .ring-1 {
+            inset: -14px;
+            animation: ringpulse 2.2s ease-in-out infinite;
+        }
+
+        .ring-2 {
+            inset: -28px;
+            animation: ringpulse 2.2s ease-in-out infinite 0.6s;
+        }
+
+        @keyframes ringpulse {
+            0%, 100% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.15;
+                transform: scale(1.03);
+            }
+        }
+
+        .call-agent-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-1);
+            letter-spacing: -0.3px;
+        }
+
+        .call-agent-company {
+            font-size: 13px;
+            color: var(--text-2);
+        }
+
+        .call-status-label {
+            font-size: 13px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .call-timer-display {
+            font-family: var(--mono);
+            font-size: 32px;
+            font-weight: 400;
+            color: var(--text-1);
+            letter-spacing: 0.04em;
+        }
+
+        .waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 36px;
+            width: 100%;
+        }
+
+        .w-bar {
+            width: 3px;
+            background: var(--accent);
+            border-radius: 3px;
+            animation: wv 1.2s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        .waveform.silent .w-bar {
+            animation: none;
+            height: 3px !important;
+            opacity: 0.2;
+            background: var(--silver-dim);
+        }
+
+        @keyframes wv {
+            0%, 100% { height: 4px; }
+            50% { height: var(--h); }
+        }
+
+        .live-transcript {
+            flex: 1;
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        .live-transcript::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .live-transcript::-webkit-scrollbar-thumb {
+            background: var(--border-mid);
+            border-radius: 3px;
+        }
+
+        .tx-empty {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-3);
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .tx-msg {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 88%;
+        }
+
+        .tx-msg.agent {
+            align-self: flex-start;
+        }
+
+        .tx-msg.user {
+            align-self: flex-end;
+        }
+
+        .tx-who {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0 4px;
+        }
+
+        .tx-msg.user .tx-who {
+            text-align: right;
+        }
+
+        .tx-bubble {
+            padding: 9px 13px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-1);
+        }
+
+        .tx-msg.agent .tx-bubble {
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            border-radius: 12px 12px 12px 3px;
+        }
+
+        .tx-msg.user .tx-bubble {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-radius: 12px 12px 3px 12px;
+        }
+
+        /* ── CALL CONTROLS ── */
+        .call-controls-bar {
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .ctrl-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ctrl-btn {
+            height: 52px;
+            border-radius: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            font-family: var(--font);
+        }
+
+        .ctrl-btn:hover {
+            background: var(--surface-3);
+            border-color: var(--border-mid);
+            color: var(--text-1);
+        }
+
+        .ctrl-btn.active-ctrl {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .ctrl-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: inherit;
+        }
+
+        .end-btn {
+            width: 100%;
+            height: 50px;
+            background: var(--danger);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-family: var(--font);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s, transform 0.15s;
+            letter-spacing: -0.2px;
+        }
+
+        .end-btn:hover {
+            opacity: 0.88;
+        }
+
+        .end-btn:active {
+            opacity: 0.75;
+            transform: scale(0.99);
+        }
+
+        @media (max-width: 768px) {
+            .call-layout {
+                flex-direction: column;
+                padding: 16px;
+                gap: 12px;
+            }
+            .call-ui-panel {
+                width: 100%;
+            }
+            .call-transcript-panel {
+                flex: 1;
+                min-height: 200px;
+            }
+        }
+
+        /* ── CHAT SCREEN ── */
+        .chat-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            background: var(--surface-1);
+        }
+
+        .chat-back {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s;
+        }
+
+        .chat-back:hover {
+            background: var(--surface-3);
+        }
+
+        .chat-agent-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-agent-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        .chat-agent-status {
+            font-size: 11px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-agent-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        .chat-call-pill {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 12px;
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s;
+            white-space: nowrap;
+        }
+
+        .chat-call-pill:hover {
+            background: var(--surface-3);
+            color: var(--text-1);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border-mid);
+            border-radius: 3px;
+        }
+
+        .chat-day-label {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-3);
+            padding: 4px 0;
+            letter-spacing: 0.04em;
+        }
+
+        .chat-msg {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-width: 82%;
+        }
+
+        .chat-msg.agent {
+            align-self: flex-start;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+        }
+
+        .chat-sender {
+            font-size: 11px;
+            color: var(--text-3);
+            padding: 0 4px;
+            font-weight: 500;
+        }
+
+        .chat-msg.user .chat-sender {
+            text-align: right;
+        }
+
+        .chat-bubble {
+            padding: 10px 14px;
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--text-1);
+        }
+
+        .chat-msg.agent .chat-bubble {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            border-radius: 14px 14px 14px 4px;
+        }
+
+        .chat-msg.user .chat-bubble {
+            background: var(--accent);
+            color: #ffffff;
+            border: 1px solid var(--accent);
+            border-radius: 14px 14px 4px 14px;
+        }
+
+        /* Agent Intro & Quick Prompts */
+        .agent-intro {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .agent-intro h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-1);
+            margin-bottom: 6px;
+        }
+        .agent-intro p {
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        .agent-intro ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .agent-intro li {
+            font-size: 13px;
+            color: var(--text-1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .quick-prompts-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .prompt-chip {
+            background: var(--white);
+            border: 1px solid var(--border-mid);
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: var(--font);
+        }
+        .prompt-chip:hover {
+            background: #eff6ff;
+            border-color: var(--accent);
+        }
+
+        .chat-time {
+            font-size: 10px;
+            color: var(--text-3);
+            padding: 0 4px;
+        }
+
+        .chat-msg.user .chat-time {
+            text-align: right;
+        }
+
+        /* typing indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 4px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .typing-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--text-3);
+            animation: tdot 1.4s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes tdot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+
+            40% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        .typing-text {
+            font-size: 12px;
+            color: var(--text-3);
+            font-style: italic;
+        }
+
+        /* chat input bar */
+        .chat-input-bar {
+            padding: 12px 16px 32px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            background: var(--surface-1);
+            flex-shrink: 0;
+        }
+
+        .chat-input-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-textarea {
+            width: 100%;
+            min-height: 42px;
+            max-height: 120px;
+            background: var(--white);
+            border: 1px solid var(--border-mid);
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: var(--text-1);
+            font-family: var(--font);
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            transition: border-color 0.15s;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chat-textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .chat-textarea::placeholder {
+            color: var(--text-3);
+        }
+
+        .chat-send-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--accent);
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.15s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .chat-send-btn:hover {
+            opacity: 0.85;
+        }
+
+        .chat-send-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* ── CONNECTING OVERLAY ── */
+        .connecting-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(12, 12, 12, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .connecting-overlay.show {
+            display: flex;
+        }
+
+        .connecting-spinner {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--border-mid);
+            border-top-color: var(--silver);
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .connecting-text {
+            font-size: 14px;
+            color: var(--text-2);
+        }
+
+        /* home screen scroll */
+        .home-scroll {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .home-scroll::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- VAPI SDK -->
+    <script src="https://cdn.jsdelivr.net/gh/balacodeio/Vapi-Web-UMD@latest/dist/latest/vapi-web-bundle.min.js"></script>
+    <script>
+        // ── VAPI INTEGRATION HOOK ──────────────────────────────────────
+        const vapi = new Vapi('5cffb672-6c73-4135-81f5-5d0be64492ed');
+
+        vapi.on('call-start',  () => onCallConnected());
+        vapi.on('call-end',    () => onCallEnded());
+        vapi.on('speech-start',() => showWaveform(true));
+        vapi.on('speech-end',  () => showWaveform(false));
+        vapi.on('message', msg => {
+          if (msg.type === 'transcript') {
+              // msg.role is 'user' or 'agent'
+              addTxLine(msg.role, msg.transcript);
+          }
+        });
+
+        function startVapiCall()  { vapi.start('c7d658d7-fe7f-41ec-92e1-ba1f957d8881'); }
+        function stopVapiCall()   { vapi.stop(); }
+        function setVapiMuted(isMuted) { vapi.setMuted(isMuted); }
+
+        function onCallConnected() {
+            document.getElementById('connecting').classList.remove('show');
+            document.getElementById('call-status-lbl').textContent = 'Connected';
+            document.getElementById('waveform').classList.remove('silent');
+            startTimer();
+        }
+
+        function onCallEnded() {
+            endCallCleanup();
+            goHome();
+        }
+
+        function showWaveform(isSpeaking) {
+            const waveform = document.getElementById('waveform');
+            if (isSpeaking && !held) {
+                waveform.classList.remove('silent');
+            } else {
+                waveform.classList.add('silent');
+            }
+        }
+        // ─────────────────────────────────────────────────────────────
+    </script>
+
+    <div class="app-container" id="app">
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- HOME SCREEN                                        -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="screen active" id="screen-home">
+            <div class="home-header">
+                <div class="brand-row">
+                    <div class="brand-dot"></div>
+                    <span class="brand-name">lezo-Agents</span>
+                </div>
+                <div class="home-hero">How can we<br />help you today?</div>
+                <div class="home-sub">AI-powered support, available now</div>
+            </div>
+
+            <div class="home-scroll">
+                <!-- AGENT CARD -->
+                <div class="agent-tile">
+                    <div class="agent-avatar">
+                        <span class="agent-avatar-initials">LA</span>
+                        <div class="live-dot"></div>
+                    </div>
+                    <div class="agent-details">
+                        <div class="agent-name">Amara · AI Agent</div>
+                        <div class="agent-desc">Sales & customer support specialist</div>
+                    </div>
+                    <div class="available-pill">Online</div>
+                </div>
+
+                <!-- OPTIONS -->
+                <div class="options-label">Choose how to connect</div>
+                <div class="options-grid">
+                    <div class="option-card" onclick="goCall()">
+                        <div class="option-icon icon-call">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                        </div>
+                        <div class="option-title">Voice Call</div>
+                        <div class="option-desc">Talk directly with our AI agent in real time</div>
+                    </div>
+                    <div class="option-card" onclick="goChat()">
+                        <div class="option-icon icon-chat">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </div>
+                        <div class="option-title">Live Chat</div>
+                        <div class="option-desc">Type your questions, get instant answers</div>
+                    </div>
+                </div>
+
+                <!-- RECENT -->
+                <div class="options-label">Recent interactions</div>
+                <div class="recent-section">
+                    <div class="recent-item">
+                        <div class="recent-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                        </div>
+                        <div class="recent-info">
+                            <div class="recent-title">Voice call with Amara</div>
+                            <div class="recent-meta">Billing enquiry · 3 min 42 sec</div>
+                        </div>
+                        <div class="recent-time">Yesterday</div>
+                    </div>
+                    <div class="recent-item">
+                        <div class="recent-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </div>
+                        <div class="recent-info">
+                            <div class="recent-title">Chat conversation</div>
+                            <div class="recent-meta">Account setup · 6 messages</div>
+                        </div>
+                        <div class="recent-time">Mon</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-action-bar">
+                <button class="primary-btn" onclick="goCall()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    Start Voice Call
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- CALL SCREEN                                        -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="screen" id="screen-call">
+            <div class="call-layout">
+                <div class="call-transcript-panel">
+                    <div class="live-transcript" id="live-tx">
+                        <div class="tx-empty" id="tx-empty">Transcript will appear here once connected</div>
+                    </div>
+                </div>
+                <div class="call-ui-panel">
+                    <button class="call-back-btn" onclick="goHome(); endCallCleanup();">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                        Back
+                    </button>
+
+                    <div class="call-agent-block">
+                        <div class="call-big-avatar" id="call-avatar">
+                            <span class="call-big-avatar-text">LA</span>
+                            <div class="ring-1"></div>
+                            <div class="ring-2"></div>
+                        </div>
+                        <div style="text-align:center;">
+                            <div class="call-agent-name">lezo-Agents</div>
+                            <div class="call-agent-company">AI Customer Support</div>
+                            <div class="call-status-label" id="call-status-lbl">Connecting…</div>
+                        </div>
+                        <div class="call-timer-display" id="call-timer">00:00</div>
+                    </div>
+
+                    <!-- WAVEFORM -->
+                    <div class="waveform silent" id="waveform">
+                        <div class="w-bar" style="--h:6px"></div>
+                        <div class="w-bar" style="--h:18px; animation-delay:.08s"></div>
+                        <div class="w-bar" style="--h:28px; animation-delay:.2s"></div>
+                        <div class="w-bar" style="--h:14px; animation-delay:.32s"></div>
+                        <div class="w-bar" style="--h:32px; animation-delay:.12s"></div>
+                        <div class="w-bar" style="--h:22px; animation-delay:.28s"></div>
+                        <div class="w-bar" style="--h:10px; animation-delay:.04s"></div>
+                        <div class="w-bar" style="--h:36px; animation-delay:.24s"></div>
+                        <div class="w-bar" style="--h:20px; animation-delay:.16s"></div>
+                        <div class="w-bar" style="--h:8px; animation-delay:.36s"></div>
+                        <div class="w-bar" style="--h:26px; animation-delay:.1s"></div>
+                        <div class="w-bar" style="--h:16px; animation-delay:.22s"></div>
+                    </div>
+
+                    <!-- CALL CONTROLS -->
+                    <div class="call-controls-bar">
+                        <div class="ctrl-grid">
+                            <button class="ctrl-btn" id="btn-mute" onclick="toggleMute()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                    <line x1="12" y1="19" x2="12" y2="23" />
+                                    <line x1="8" y1="23" x2="16" y2="23" />
+                                </svg>
+                                <span class="ctrl-label">Mute</span>
+                            </button>
+                            <button class="ctrl-btn" id="btn-hold" onclick="toggleHold()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="6" y="4" width="4" height="16" />
+                                    <rect x="14" y="4" width="4" height="16" />
+                                </svg>
+                                <span class="ctrl-label">Hold</span>
+                            </button>
+                            <button class="ctrl-btn" onclick="goChat()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                                <span class="ctrl-label">Chat</span>
+                            </button>
+                        </div>
+                        <button class="end-btn" onclick="endCall()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L9.09 9.91" />
+                                <line x1="1" y1="1" x2="23" y2="23" />
+                            </svg>
+                            End Call
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- CHAT SCREEN                                        -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="screen" id="screen-chat">
+            <div class="chat-header">
+                <button class="chat-back" onclick="goHome()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                    Back
+                </button>
+                <div class="chat-agent-info">
+                    <div class="chat-agent-name">lezo-Agents</div>
+                    <div class="chat-agent-status">Online now</div>
+                </div>
+                <button class="chat-call-pill" onclick="goCall()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    Call
+                </button>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <section class="agent-intro">
+                    <h2>Welcome to Lezogo</h2>
+                    <p>I’m your AI receptionist. I can help you navigate the platform, connect with services, and get what you need quickly.</p>
+                    <ul>
+                        <li>📅 Book services or appointments</li>
+                        <li>💬 Connect with a live agent</li>
+                        <li>ℹ️ Learn about available services</li>
+                        <li>🔍 Find what you’re looking for</li>
+                    </ul>
+                </section>
+                <div class="quick-prompts-container">
+                    <button class="prompt-chip" onclick="triggerQuickAction('What can I book here?')">What can I book here?</button>
+                    <button class="prompt-chip" onclick="triggerQuickAction('How does Lezogo work?')">How does Lezogo work?</button>
+                    <button class="prompt-chip" onclick="triggerQuickAction('I want to speak to someone')">I want to speak to someone</button>
+                    <button class="prompt-chip" onclick="triggerQuickAction('Show me available services')">Show me available services</button>
+                </div>
+                
+                <div class="chat-day-label">Today</div>
+                <div class="chat-msg agent">
+                    <div class="chat-sender">AI Receptionist</div>
+                    <div class="chat-bubble">
+                        Hi 👋 I’m your AI receptionist.<br><br>
+                        I can help you:<br>
+                        • Book services<br>
+                        • Find what you need<br>
+                        • Connect you to support<br><br>
+                        What would you like to do?
+                    </div>
+                    <div class="chat-time">Just now</div>
+                </div>
+            </div>
+
+            <div class="chat-input-bar">
+                <div class="chat-input-wrap">
+                    <textarea class="chat-textarea" id="chat-input" placeholder="Type your message…" rows="1"
+                        onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+                </div>
+                <button class="chat-send-btn" onclick="sendChatMsg()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- CONNECTING OVERLAY -->
+        <div class="connecting-overlay" id="connecting">
+            <div class="connecting-spinner"></div>
+            <div class="connecting-text">Connecting to agent…</div>
+        </div>
+
+    </div><!-- /app -->
+
+    <script>
+        // ── NAVIGATION ────────────────────────────────────
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        function goHome() { showScreen('screen-home'); }
+        function goChat() { showScreen('screen-chat'); scrollChat(); }
+
+        function goCall() {
+            showScreen('screen-call');
+            document.getElementById('connecting').classList.add('show');
+            document.getElementById('call-status-lbl').textContent = 'Connecting…';
+            document.getElementById('call-timer').textContent = '00:00';
+            document.getElementById('waveform').classList.add('silent');
+            clearTranscript();
+            
+            // Start the live Vapi Call
+            startVapiCall();
+        }
+
+        // ── CALL TIMER ────────────────────────────────────
+        let timerSec = 0, timerInt = null;
+        function startTimer() {
+            timerSec = 0; clearInterval(timerInt);
+            timerInt = setInterval(() => {
+                timerSec++;
+                const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+                const s = String(timerSec % 60).padStart(2, '0');
+                document.getElementById('call-timer').textContent = m + ':' + s;
+            }, 1000);
+        }
+        function stopTimer() { clearInterval(timerInt); }
+
+        // ── MUTE / HOLD ──────────────────────────────────
+        let muted = false, held = false;
+        function toggleMute() {
+            muted = !muted;
+            document.getElementById('btn-mute').classList.toggle('active-ctrl', muted);
+            setVapiMuted(muted);
+        }
+        function toggleHold() {
+            held = !held;
+            document.getElementById('btn-hold').classList.toggle('active-ctrl', held);
+            document.getElementById('waveform').classList.toggle('silent', held);
+            document.getElementById('call-status-lbl').textContent = held ? 'On hold' : 'Connected';
+        }
+
+        // ── END CALL ─────────────────────────────────────
+        function endCallCleanup() {
+            stopTimer();
+            muted = false; held = false;
+            document.getElementById('btn-mute').classList.remove('active-ctrl');
+            document.getElementById('btn-hold').classList.remove('active-ctrl');
+            document.getElementById('waveform').classList.add('silent');
+            clearInterval(demoTimeout);
+        }
+        function endCall() {
+            endCallCleanup();
+            stopVapiCall();
+            goHome();
+        }
+
+        // ── TRANSCRIPT ────────────────────────────────────
+        function clearTranscript() {
+            const tx = document.getElementById('live-tx');
+            tx.innerHTML = '<div class="tx-empty" id="tx-empty">Transcript will appear here once connected</div>';
+        }
+        function addTxLine(role, text) {
+            const container = document.getElementById('live-tx');
+            const empty = document.getElementById('tx-empty');
+            if (empty) empty.remove();
+            const msg = document.createElement('div');
+            msg.className = 'tx-msg ' + role;
+            msg.innerHTML = `<div class="tx-who">${role === 'agent' ? 'Agent' : 'You'}</div><div class="tx-bubble">${text}</div>`;
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ── DEMO CONVERSATION ─────────────────────────────
+        const demoLines = [
+            { role: 'agent', text: "Hello! Thank you for contacting lezo-Agents. My name is Amara. How can I assist you today?" },
+            { role: 'user', text: "Hi, I'd like to find out about your pricing plans." },
+            { role: 'agent', text: "Of course! I'd be happy to walk you through our options. We have three plans — Starter, Professional, and Enterprise. Which best describes your needs?" },
+            { role: 'user', text: "I think the Professional plan might work. What does it include?" },
+            { role: 'agent', text: "The Professional plan includes unlimited AI-assisted calls, live chat, a dedicated support dashboard, and priority response times. Would you like me to send you the full details?" },
+        ];
+        let demoIdx = 0, demoTimeout;
+        function runDemoConversation() {
+            if (demoIdx >= demoLines.length) return;
+            const line = demoLines[demoIdx++];
+            const delay = line.role === 'agent' ? 2800 : 1800;
+            demoTimeout = setTimeout(() => {
+                addTxLine(line.role, line.text);
+                runDemoConversation();
+            }, delay);
+        }
+
+        // ── CHAT ─────────────────────────────────────────
+        function triggerQuickAction(text) {
+            const input = document.getElementById('chat-input');
+            input.value = text;
+            sendChatMsg();
+        }
+
+        async function sendChatMsg() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            appendChatMsg('user', text, 'Just now');
+            input.value = '';
+            input.style.height = '';
+            
+            // show typing
+            const typing = appendTyping();
+            
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await res.json();
+                typing.remove();
+                appendChatMsg('agent', data.reply, 'Just now');
+            } catch (error) {
+                console.error("Chat API Error:", error);
+                typing.remove();
+                appendChatMsg('agent', 'Sorry, I am having trouble connecting right now.', 'Just now');
+            }
+        }
+
+        function appendChatMsg(role, text, time) {
+            const cont = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + role;
+            div.innerHTML = `<div class="chat-sender">${role === 'agent' ? 'AI Agent' : 'You'}</div><div class="chat-bubble">${text}</div><div class="chat-time">${time}</div>`;
+            cont.appendChild(div);
+            scrollChat();
+        }
+
+        function appendTyping() {
+            const cont = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg agent';
+            div.innerHTML = `<div class="chat-sender">AI Agent</div><div class="chat-bubble" style="padding:10px 14px"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+            cont.appendChild(div);
+            scrollChat();
+            return div;
+        }
+
+        function scrollChat() {
+            const c = document.getElementById('chat-messages');
+            setTimeout(() => { c.scrollTop = c.scrollHeight; }, 40);
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMsg(); }
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+        }
+    </script>
+</body>
+
+</html>
